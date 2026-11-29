@@ -2,8 +2,11 @@ package config
 
 import _ "embed"
 
-//go:embed library-desk.toml
-var LibraryDeskConfigTOML string
+//go:embed rfidex.toml
+var RFIDexConfigTOML string
+
+// LibraryDeskConfigTOML is kept for backwards compatibility.
+var LibraryDeskConfigTOML = RFIDexConfigTOML
 
 //go:embed barcode-headless.toml
 var BarcodeHeadlessConfigTOML string

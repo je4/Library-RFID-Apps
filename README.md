@@ -9,7 +9,7 @@ Comprehensive Go ecosystem for RFID and Barcode hardware integration in library 
 `Library-RFID-Apps` provides daemons, client SDKs, and workstation applications connecting library hardware (RFID reader/writers and serial Barcode scanners) to automated circulation systems, self-checkout kiosks, return stations, and ILS systems (such as Ex Libris Alma):
 
 - **`cmd/barcode-headless`**: Autonomous background daemon for serial barcode scanners (e.g. Honeywell 1300G-2). Dispatches decoded barcode streams over WebSocket.
-- **`cmd/library-desk`**: Desktop and web-based workstation application for item check-out, check-in, media labeling, RFID transponder encoding, and Alma 3M896 TagService emulation.
+- **`cmd/rfidex`**: Desktop and web-based workstation application for item check-out, check-in, media labeling, RFID transponder encoding, and Alma 3M896 TagService emulation.
 - **`pkg/libraryclient`**: High-level unified Go client library for communicating with both `rfid-headless` RFID daemons and `barcode-headless` serial barcode scanners.
 - **`pkg/barcodescanner`**: Core serial port driver and event dispatcher engine supporting AIM symbology extraction, debouncing, and auto-reconnection.
 - **`pkg/alma`**: Alma 3M896 SOAP TagService integration server.
@@ -36,7 +36,7 @@ graph TD
 
     subgraph Go Applications & SDKs
         LIB_CLIENT[pkg/libraryclient]
-        DESK_APP[cmd/library-desk]
+        RFIDEX_APP[cmd/rfidex]
         ALMA_SOAP[Alma 3M896 SOAP Service]
     end
 
@@ -48,7 +48,7 @@ graph TD
 
     WS <-->|wsbrokerclient| LIB_CLIENT
 
-    LIB_CLIENT --> DESK_APP
+    LIB_CLIENT --> RFIDEX_APP
     LIB_CLIENT --> ALMA_SOAP
 ```
 
@@ -138,17 +138,17 @@ func main() {
 ### 1. `barcode-headless`
 Serial barcode scanner daemon. See [docs/barcode-headless.md](docs/barcode-headless.md) for detailed configuration, COM port parameters, AIM prefix stripping, and debouncing setup.
 
-### 2. `library-desk`
+### 2. `rfidex`
 Circulation desk assistant with web UI, live tag reading, Alma integration, tag encoding, and AFI security toggle. Run via:
 ```bash
-library-desk -config config/library-desk.toml
+rfidex -config config/rfidex.toml
 ```
 
-When `[elasticsearch]` is configured, the NFC lists look up each item's barcode and display available catalog details. Configure `endpoint`, `index`, and `apikey` (for example `%%ELASTIC_APIKEY%%`) as shown in `config/library-desk.toml`. Without an endpoint, catalog lookup is disabled; RFID functions remain available. See [pkg/catalog/README.md](pkg/catalog/README.md) for index requirements.
+When `[elasticsearch]` is configured, the NFC lists look up each item's barcode and display available catalog details. Configure `endpoint`, `index`, and `apikey` (for example `%%ELASTIC_APIKEY%%`) as shown in `config/rfidex.toml`. Without an endpoint, catalog lookup is disabled; RFID functions remain available. See [pkg/catalog/README.md](pkg/catalog/README.md) for index requirements.
 
 The server caches successful searches, including empty results, for 15 minutes (up to 10,000 barcodes); failures are not cached. Browser results are cached for five minutes and failed lookups for 30 seconds. A new lookup may therefore show cached data for up to 20 minutes after a catalog change; existing rows are refreshed when they are rendered again.
 
-The Library Desk UI supports German, English, French and Italian. The browser's preferred supported language is used by default; the language selector in the header saves an explicit choice in a cookie. German is the fallback for unsupported languages and untranslated messages. Rebuild and restart the application after changing embedded web assets.
+The RFIDex UI supports German, English, French and Italian. The browser's preferred supported language is used by default; the language selector in the header saves an explicit choice in a cookie. German is the fallback for unsupported languages and untranslated messages. Rebuild and restart the application after changing embedded web assets.
 
 Go and JavaScript share the catalogs in `data/web/static/locales/{de,en,fr,it}.json`. Add the same stable ID to all four files; use `tr` in templates, `translate` in Go, or `t` in JavaScript. Preserve Go `fmt` specifiers and JavaScript `{name}` placeholders in translations. The browser loads the selected catalog and German fallback before initializing the interface.
 

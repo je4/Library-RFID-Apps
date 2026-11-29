@@ -191,8 +191,8 @@ func (item *TagItem) CRCError() bool {
 	return item != nil && !item.CRCOk
 }
 
-// DeskData encapsulates the view model passed to web templates.
-type DeskData struct {
+// RFIDexData encapsulates the view model passed to web templates.
+type RFIDexData struct {
 	ClientName       string
 	WSBroker         string
 	Channels         []string
@@ -209,23 +209,26 @@ type DeskData struct {
 	InventoryEnabled bool
 }
 
-// IsLoan returns true if this data model represents the loan & return view.
-func (d DeskData) IsLoan() bool {
+// DeskData is an alias for RFIDexData for backwards compatibility.
+type DeskData = RFIDexData
+
+// IsLoan returns true if this data model represents the loan status view.
+func (d RFIDexData) IsLoan() bool {
 	return false
 }
 
 // IsEncode returns true if this data model represents the encode view.
-func (d DeskData) IsEncode() bool {
+func (d RFIDexData) IsEncode() bool {
 	return false
 }
 
 // IsInventory returns true if this data model represents the inventory view.
-func (d DeskData) IsInventory() bool {
+func (d RFIDexData) IsInventory() bool {
 	return false
 }
 
 // HasExplicitThemes returns true if both light and dark themes are explicitly configured.
-func (d DeskData) HasExplicitThemes() bool {
+func (d RFIDexData) HasExplicitThemes() bool {
 	return d.ThemeLight != "" && d.ThemeDark != ""
 }
 

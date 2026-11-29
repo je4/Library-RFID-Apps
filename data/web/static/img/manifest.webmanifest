@@ -1,6 +1,6 @@
 {
-  "name": "RFID Desk",
-  "short_name": "RFID Desk",
+  "name": "RFIDex",
+  "short_name": "RFIDex",
   "start_url": "../../",
   "scope": "../../",
   "display": "standalone",

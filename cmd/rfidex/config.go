@@ -28,12 +28,12 @@ type ElasticSearchConfig struct {
 	APIKey   utilsconfig.EnvString `toml:"apikey"`
 }
 
-// DeskAppConfig defines configuration parameters for the library-desk application.
+// RFIDexConfig defines configuration parameters for the rfidex application.
 //
 // Fields:
 //   - Addr: Local listen address for the HTTP web server (e.g. "localhost:8762").
 //   - ExtAddr: External address for links and display (e.g. "http://localhost:8762").
-//   - Name: Unique client identifier (e.g. "library-desk-01") for WSBroker authorization.
+//   - Name: Unique client identifier (e.g. "rfidex-01") for WSBroker authorization.
 //   - WSBroker: Target broker WebSocket endpoint URL (e.g. "https://localhost:8765").
 //   - Channels: List of WSBroker channels to subscribe on connect (e.g. ["all", "intern", "rfid"]).
 //   - DefaultISIL: Default ISIL identifier formatted as <Country>-<ISIL> (e.g. "CH-000001").
@@ -44,7 +44,7 @@ type ElasticSearchConfig struct {
 //   - Inventory: Configuration for RFID inventory mode and webservice dispatching.
 //   - ClientTLS: mTLS configuration via certloader (MiniVault, File, Env, Dev, or ACME).
 //   - WebTLS: TLS configuration for the local web server.
-type DeskAppConfig struct {
+type RFIDexConfig struct {
 	Addr          string                    `toml:"addr"`
 	ExtAddr       string                    `toml:"extaddr"`
 	Name          string                    `toml:"name"`
@@ -63,15 +63,18 @@ type DeskAppConfig struct {
 	WebTLS        loader.Config             `toml:"webtls"`
 }
 
-// Config is an alias for DeskAppConfig.
-type Config = DeskAppConfig
+// DeskAppConfig is an alias for RFIDexConfig for backwards compatibility.
+type DeskAppConfig = RFIDexConfig
 
-// LoadConfig loads the DeskAppConfig from the specified TOML file path, or falls back
-// to the embedded default configuration (config/library-desk.toml) if path is empty.
-func LoadConfig(path string) (*DeskAppConfig, error) {
-	conf := &DeskAppConfig{}
+// Config is an alias for RFIDexConfig.
+type Config = RFIDexConfig
+
+// LoadConfig loads the RFIDexConfig from the specified TOML file path, or falls back
+// to the embedded default configuration (config/rfidex.toml) if path is empty.
+func LoadConfig(path string) (*RFIDexConfig, error) {
+	conf := &RFIDexConfig{}
 	if path == "" {
-		if _, err := toml.Decode(config.LibraryDeskConfigTOML, conf); err != nil {
+		if _, err := toml.Decode(config.RFIDexConfigTOML, conf); err != nil {
 			return nil, errors.Wrap(err, "cannot decode embedded default config")
 		}
 		return conf, nil

@@ -19,7 +19,7 @@ type LoanAFIRequestPayload struct {
 
 func (ctrl *Controller) handleAPIStatus(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{
-		"app":        "library-desk",
+		"app":        "rfidex",
 		"clientName": ctrl.cfg.ClientName,
 		"wsbroker":   ctrl.cfg.WSBroker,
 		"channels":   ctrl.cfg.Channels,

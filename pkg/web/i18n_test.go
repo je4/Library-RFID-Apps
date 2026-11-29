@@ -36,14 +36,14 @@ func TestGermanTemplateTranslation(t *testing.T) {
 	if err := tmpl.Execute(&output, nil); err != nil {
 		t.Fatal(err)
 	}
-	if got, want := output.String(), "Ausleihe &amp; Rückgabe"; got != want {
+	if got, want := output.String(), "Ausleihstatus"; got != want {
 		t.Fatalf("got %q, want %q", got, want)
 	}
 }
 
 func TestCatalogTranslation(t *testing.T) {
 	for _, tc := range []struct{ lang, want string }{
-		{"de", "Ausleihe & Rückgabe"},
+		{"de", "Ausleihstatus"},
 		{"en", "Loans & returns"},
 		{"fr", "Prêt et retour"},
 		{"it", "Prestito e restituzione"},
@@ -52,7 +52,7 @@ func TestCatalogTranslation(t *testing.T) {
 			t.Errorf("%s: got %q, want %q", tc.lang, got, tc.want)
 		}
 	}
-	if got := translate("es", "navigation.loanReturn"); got != "Ausleihe & Rückgabe" {
+	if got := translate("es", "navigation.loanReturn"); got != "Ausleihstatus" {
 		t.Errorf("fallback: got %q", got)
 	}
 	if got := translate("en", "missing.key"); got != "missing.key" {

@@ -161,7 +161,7 @@ func TestController_RoutesAndTemplates(t *testing.T) {
 		t.Fatalf("expected 200 for index page, got %d", recIndex.Code)
 	}
 	bodyIndex := recIndex.Body.String()
-	if !strings.Contains(bodyIndex, "RFID Desk") || !strings.Contains(bodyIndex, "test-library-desk") {
+	if !strings.Contains(bodyIndex, "RFIDex") || !strings.Contains(bodyIndex, "test-library-desk") {
 		t.Errorf("expected index page to contain app name and client ID, got %s", bodyIndex)
 	}
 	if !strings.Contains(bodyIndex, "Channel-Auswahl") {
@@ -182,7 +182,7 @@ func TestController_RoutesAndTemplates(t *testing.T) {
 		t.Fatalf("expected 200 for channel dashboard UI, got %d", recUI.Code)
 	}
 	bodyUI := recUI.Body.String()
-	if !strings.Contains(bodyUI, "RFID Desk") || !strings.Contains(bodyUI, "test-library-desk") {
+	if !strings.Contains(bodyUI, "RFIDex") || !strings.Contains(bodyUI, "test-library-desk") {
 		t.Errorf("expected dashboard UI to contain app name and client ID, got %s", bodyUI)
 	}
 	if !strings.Contains(bodyUI, "Reader (Sender)") {
@@ -199,8 +199,8 @@ func TestController_RoutesAndTemplates(t *testing.T) {
 	if recStatus.Code != http.StatusOK {
 		t.Errorf("expected 200 for status API, got %d", recStatus.Code)
 	}
-	if !strings.Contains(recStatus.Body.String(), `"app":"library-desk"`) {
-		t.Errorf("expected status API to contain '\"app\":\"library-desk\"', got %s", recStatus.Body.String())
+	if !strings.Contains(recStatus.Body.String(), `"app":"rfidex"`) {
+		t.Errorf("expected status API to contain '\"app\":\"rfidex\"', got %s", recStatus.Body.String())
 	}
 
 	// 4. Test Tag Scan Broadcasting and API Tags
@@ -274,8 +274,8 @@ func TestController_RoutesAndTemplates(t *testing.T) {
 		t.Fatalf("expected 200 for /rfid/loan, got %d", recLoan.Code)
 	}
 	bodyLoan := recLoan.Body.String()
-	if !strings.Contains(bodyLoan, "Ausleihe &amp; Rückgabe") && !strings.Contains(bodyLoan, "Ausleihe & Rückgabe") {
-		t.Errorf("expected /rfid/loan to contain title 'Ausleihe & Rückgabe', got %s", bodyLoan)
+	if !strings.Contains(bodyLoan, "Ausleihstatus") {
+		t.Errorf("expected /rfid/loan to contain title 'Ausleihstatus', got %s", bodyLoan)
 	}
 	if !strings.Contains(bodyLoan, "btn-copy-all-itemids") {
 		t.Errorf("expected /rfid/loan to contain copy all item IDs button, got %s", bodyLoan)
@@ -284,7 +284,7 @@ func TestController_RoutesAndTemplates(t *testing.T) {
 		t.Errorf("expected /rfid/loan to contain Entsichern and Sichern buttons, got %s", bodyLoan)
 	}
 	if !strings.Contains(bodyLoan, `nav-desk-btn`) || !strings.Contains(bodyLoan, `href="."`) {
-		t.Errorf("expected /rfid/loan to contain relative link back to RFID Desk, got %s", bodyLoan)
+		t.Errorf("expected /rfid/loan to contain relative link back to RFIDex, got %s", bodyLoan)
 	}
 	if !strings.Contains(bodyLoan, "afi-modal-overlay") || !strings.Contains(bodyLoan, "AFI wird geschrieben") {
 		t.Errorf("expected /rfid/loan to contain afi-modal-overlay, got %s", bodyLoan)
@@ -1768,7 +1768,7 @@ func TestController_HeaderFooterTemplates(t *testing.T) {
 	if !strings.Contains(bodyIndex, "Channel-Auswahl") {
 		t.Errorf("expected index header to have 'Channel-Auswahl', got: %s", bodyIndex)
 	}
-	if !strings.Contains(bodyIndex, "RFID Desk &copy; 2026 info-age GmbH, Basel") {
+	if !strings.Contains(bodyIndex, "RFIDex &copy; 2026 info-age GmbH, Basel") {
 		t.Errorf("expected index footer copyright, got: %s", bodyIndex)
 	}
 	if !strings.Contains(bodyIndex, "Webserver: <span class=\"server-addr\">localhost:8762</span>") {
@@ -1786,10 +1786,10 @@ func TestController_HeaderFooterTemplates(t *testing.T) {
 		t.Fatalf("expected 200 for desk, got %d", recDesk.Code)
 	}
 	bodyDesk := recDesk.Body.String()
-	if !strings.Contains(bodyDesk, "RFID Desk") || !strings.Contains(bodyDesk, "Channel: <strong>channel-1</strong>") {
+	if !strings.Contains(bodyDesk, "RFIDex") || !strings.Contains(bodyDesk, "Channel: <strong>channel-1</strong>") {
 		t.Errorf("expected desk header channel, got: %s", bodyDesk)
 	}
-	if !strings.Contains(bodyDesk, "RFID Desk &copy; 2026 info-age GmbH, Basel") {
+	if !strings.Contains(bodyDesk, "RFIDex &copy; 2026 info-age GmbH, Basel") {
 		t.Errorf("expected desk footer copyright, got: %s", bodyDesk)
 	}
 	if !strings.Contains(bodyDesk, "nav-channels-btn") || !strings.Contains(bodyDesk, "sound-toggle") {
@@ -1804,13 +1804,13 @@ func TestController_HeaderFooterTemplates(t *testing.T) {
 		t.Fatalf("expected 200 for loan, got %d", recLoan.Code)
 	}
 	bodyLoan := recLoan.Body.String()
-	if !strings.Contains(bodyLoan, "Ausleihe &amp; Rückgabe") && !strings.Contains(bodyLoan, "Ausleihe & Rückgabe") {
+	if !strings.Contains(bodyLoan, "Ausleihstatus") {
 		t.Errorf("expected loan header title, got: %s", bodyLoan)
 	}
 	if !strings.Contains(bodyLoan, "nav-desk-btn") || !strings.Contains(bodyLoan, "nav-channels-btn") {
 		t.Errorf("expected loan header desk and channels buttons, got: %s", bodyLoan)
 	}
-	if !strings.Contains(bodyLoan, "RFID Desk &copy; 2026 info-age GmbH, Basel") {
+	if !strings.Contains(bodyLoan, "RFIDex &copy; 2026 info-age GmbH, Basel") {
 		t.Errorf("expected loan footer copyright, got: %s", bodyLoan)
 	}
 }

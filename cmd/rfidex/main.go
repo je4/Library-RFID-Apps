@@ -33,7 +33,7 @@ func main() {
 
 	// 2. Initialize structured logging
 	output := zerolog.ConsoleWriter{Out: os.Stdout, TimeFormat: time.RFC3339}
-	loggerZero := zerolog.New(output).With().Timestamp().Str("app", "library-desk").Logger()
+	loggerZero := zerolog.New(output).With().Timestamp().Str("app", "rfidex").Logger()
 	var logger zLogger.ZLogger = &loggerZero
 
 	elasticClient, err := newElasticClient(conf.ElasticSearch)

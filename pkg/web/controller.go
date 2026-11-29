@@ -282,7 +282,7 @@ func (ctrl *Controller) Start(wg *sync.WaitGroup) {
 			defer wg.Done()
 		}
 		if ctrl.logger != nil {
-			serverDesc := "library-desk web server"
+			serverDesc := "rfidex web server"
 			if ctrl.cfg.SOAPOnly {
 				serverDesc = "alma-soap proxy server"
 			}
@@ -290,7 +290,7 @@ func (ctrl *Controller) Start(wg *sync.WaitGroup) {
 		}
 		if err := ctrl.server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			if ctrl.logger != nil {
-				serverDesc := "library-desk web server"
+				serverDesc := "rfidex web server"
 				if ctrl.cfg.SOAPOnly {
 					serverDesc = "alma-soap proxy server"
 				}
