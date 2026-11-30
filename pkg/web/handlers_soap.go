@@ -7,9 +7,9 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/Open-LibraryConnect/almaproxy/pkg/alma"
 	"github.com/Open-LibraryConnect/go-libraryclient/pkg/libraryclient"
 	"github.com/gin-gonic/gin"
-	"github.com/je4/Library-RFID-Apps/pkg/alma"
 	"github.com/je4/Library-RFID-Apps/pkg/desk"
 )
 

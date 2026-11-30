@@ -5,6 +5,7 @@ go 1.27.4
 require (
 	emperror.dev/errors v0.8.1
 	github.com/BurntSushi/toml v1.6.0
+	github.com/Open-LibraryConnect/almaproxy v0.0.0
 	github.com/Open-LibraryConnect/go-libraryclient v0.0.0
 	github.com/beevik/ntp v1.6.0
 	github.com/elastic/go-elasticsearch/v8 v8.19.7
@@ -76,4 +77,7 @@ require (
 	k8s.io/klog/v2 v2.140.0 // indirect
 )
 
-replace github.com/Open-LibraryConnect/go-libraryclient => ../go-libraryclient
+replace (
+	github.com/Open-LibraryConnect/almaproxy => C:\daten\go\dev\almaproxy
+	github.com/Open-LibraryConnect/go-libraryclient => C:\daten\go\dev\go-libraryclient
+)
