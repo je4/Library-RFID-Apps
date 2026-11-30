@@ -8,9 +8,6 @@ var RFIDexConfigTOML string
 // LibraryDeskConfigTOML is kept for backwards compatibility.
 var LibraryDeskConfigTOML = RFIDexConfigTOML
 
-//go:embed barcode-headless.toml
-var BarcodeHeadlessConfigTOML string
-
 //go:embed almaproxy.toml
 var AlmaProxyConfigTOML string
 

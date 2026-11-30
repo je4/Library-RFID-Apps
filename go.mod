@@ -16,7 +16,6 @@ require (
 	github.com/nicksnyder/go-i18n/v2 v2.7.0
 	github.com/rs/zerolog v1.35.1
 	github.com/stretchr/testify v1.12.1
-	go.bug.st/serial v1.8.0
 	go.ub.unibas.ch/cloud/certloader/v2 v2.0.29
 	go.ub.unibas.ch/library-infrastructure/wsbrokerclient v0.0.0-20261102112902-b3737d5b0631
 	golang.org/x/exp v0.0.0-20261128033645-f63ec7c7eed0
