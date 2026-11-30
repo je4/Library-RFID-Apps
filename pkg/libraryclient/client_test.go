@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/je4/wsbrokerclient"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"go.ub.unibas.ch/library-infrastructure/wsbrokerclient"
 )
 
 func TestLibraryClient_Initialization(t *testing.T) {

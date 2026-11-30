@@ -7,103 +7,19 @@ import (
 
 	"emperror.dev/errors"
 	"github.com/je4/utils/v2/pkg/zLogger"
-	"github.com/je4/wsbrokerclient"
 	"github.com/rs/zerolog"
+	"go.ub.unibas.ch/library-infrastructure/wsbrokerclient"
+	"go.ub.unibas.ch/library-infrastructure/wsbrokerclient/pkg/event"
 )
 
 // AnyEventHandler receives any parsed RFID or Barcode event payload.
 type AnyEventHandler func(evt any)
 
-// Client defines the high-level interface for library hardware communication (RFID and Barcode).
-type Client interface {
-	// BrokerClient returns the underlying WSBroker client interface.
-	BrokerClient() wsbrokerclient.ClientInterface
-
-	// Connect initiates asynchronous connection to the WSBroker server.
-	Connect(ctx context.Context) error
-
-	// ConnectSync connects synchronously and blocks until connected or ctx expires.
-	ConnectSync(ctx context.Context) error
-
-	// Close gracefully shuts down the client and releases connections.
-	Close() error
-
-	// ForReader returns a reader-scoped client view where commands and event handlers
-	// are automatically filtered and targeted to a specific logical reader ID.
-	ForReader(readerID string) Client
-
-	// DefaultReaderID returns the configured default reader identifier.
-	DefaultReaderID() string
-
-	// RFID Event Handlers
-	OnTagRead(handler TagReadHandler) wsbrokerclient.UnsubscribeFunc
-	OnTagReadForReader(readerID string, handler TagReadHandler) wsbrokerclient.UnsubscribeFunc
-	OnTagsCleared(handler TagsClearedHandler) wsbrokerclient.UnsubscribeFunc
-	OnTagsClearedForReader(readerID string, handler TagsClearedHandler) wsbrokerclient.UnsubscribeFunc
-	OnDeviceMetadata(handler DeviceMetadataHandler) wsbrokerclient.UnsubscribeFunc
-	OnDeviceMetadataForReader(readerID string, handler DeviceMetadataHandler) wsbrokerclient.UnsubscribeFunc
-	OnWriteTagResponse(handler WriteTagResponseHandler) wsbrokerclient.UnsubscribeFunc
-	OnWriteTagResponseForReader(readerID string, handler WriteTagResponseHandler) wsbrokerclient.UnsubscribeFunc
-	OnWriteAFIResponse(handler WriteAFIResponseHandler) wsbrokerclient.UnsubscribeFunc
-	OnWriteAFIResponseForReader(readerID string, handler WriteAFIResponseHandler) wsbrokerclient.UnsubscribeFunc
-	OnGateStatus(handler GateStatusHandler) wsbrokerclient.UnsubscribeFunc
-	OnGateStatusForReader(readerID string, handler GateStatusHandler) wsbrokerclient.UnsubscribeFunc
-	OnAnyRFIDEvent(handler AnyRFIDEventHandler) wsbrokerclient.UnsubscribeFunc
-	OnAnyRFIDEventForReader(readerID string, handler AnyRFIDEventHandler) wsbrokerclient.UnsubscribeFunc
-
-	// RFID Commands
-	GetDeviceMetadata(ctx context.Context, target ...string) (*DeviceMetadataResponse, error)
-	GetDeviceMetadataForReader(ctx context.Context, target string, readerID string) (*DeviceMetadataResponse, error)
-	GetDeviceMetadataMulti(ctx context.Context, target string, expectedResponses int) ([]*DeviceMetadataResponse, error)
-	WriteTag(ctx context.Context, target string, req WriteTagRequest) (*WriteTagResponse, error)
-	WriteTagForReader(ctx context.Context, target string, readerID string, req WriteTagRequest) (*WriteTagResponse, error)
-	WriteTagBatch(ctx context.Context, target string, tags []TagWriteItem) (*WriteTagResponse, error)
-	WriteTagBatchStream(ctx context.Context, target string, tags []TagWriteItem, expectedResults int) (<-chan *WriteTagResponse, error)
-	WriteTags(ctx context.Context, target string, tags ...TagWriteItem) (*WriteTagResponse, error)
-	SendWriteTagBatch(ctx context.Context, target string, tags []TagWriteItem) error
-	BroadcastWriteTagBatch(ctx context.Context, channel string, tags []TagWriteItem) error
-	WriteAFI(ctx context.Context, target string, req WriteAFIRequest) (*WriteAFIResponse, error)
-	WriteAFIForReader(ctx context.Context, target string, readerID string, req WriteAFIRequest) (*WriteAFIResponse, error)
-	WriteAFIValue(ctx context.Context, target string, uid string, afi string) (*WriteAFIResponse, error)
-	WriteAFIBatch(ctx context.Context, target string, uids []string, afi string) (*WriteAFIResponse, error)
-	WriteAFIBatchStream(ctx context.Context, target string, req WriteAFIRequest, expectedResults int) (<-chan *WriteAFIResponse, error)
-	SetAFISecured(ctx context.Context, target string, uid ...string) (*WriteAFIResponse, error)
-	SetAFIUnsecured(ctx context.Context, target string, uid ...string) (*WriteAFIResponse, error)
-	SecureTag(ctx context.Context, target string, uid string) (*WriteAFIResponse, error)
-	UnsecureTag(ctx context.Context, target string, uid string) (*WriteAFIResponse, error)
-	SendAFI(ctx context.Context, target string, req WriteAFIRequest) error
-	BroadcastAFI(ctx context.Context, channel string, req WriteAFIRequest) error
-	SubscribeTags(ctx context.Context, channel string) (<-chan *TagReadEvent, wsbrokerclient.UnsubscribeFunc, error)
-	SubscribeTagsForReader(ctx context.Context, channel string, readerID string) (<-chan *TagReadEvent, wsbrokerclient.UnsubscribeFunc, error)
-	SubscribeGateStatus(ctx context.Context, channel string) (<-chan *GateStatusEvent, wsbrokerclient.UnsubscribeFunc, error)
-	SubscribeGateStatusForReader(ctx context.Context, channel string, readerID string) (<-chan *GateStatusEvent, wsbrokerclient.UnsubscribeFunc, error)
-
-	// Barcode Event Handlers
-	OnBarcodeRead(handler BarcodeReadHandler) wsbrokerclient.UnsubscribeFunc
-	OnBarcodeReadForReader(readerID string, handler BarcodeReadHandler) wsbrokerclient.UnsubscribeFunc
-	OnBarcodeDeviceMetadata(handler BarcodeDeviceMetadataHandler) wsbrokerclient.UnsubscribeFunc
-	OnBarcodeDeviceMetadataForReader(readerID string, handler BarcodeDeviceMetadataHandler) wsbrokerclient.UnsubscribeFunc
-	OnAnyBarcodeEvent(handler AnyBarcodeEventHandler) wsbrokerclient.UnsubscribeFunc
-	OnAnyBarcodeEventForReader(readerID string, handler AnyBarcodeEventHandler) wsbrokerclient.UnsubscribeFunc
-
-	// Barcode Commands
-	GetBarcodeDeviceMetadata(ctx context.Context, target ...string) (*BarcodeDeviceMetadataResponse, error)
-	GetBarcodeDeviceMetadataForReader(ctx context.Context, target string, readerID string) (*BarcodeDeviceMetadataResponse, error)
-	SubscribeBarcodes(ctx context.Context, channel string) (<-chan *BarcodeReadEvent, wsbrokerclient.UnsubscribeFunc, error)
-	SubscribeBarcodesForReader(ctx context.Context, channel string, readerID string) (<-chan *BarcodeReadEvent, wsbrokerclient.UnsubscribeFunc, error)
-
-	// Generic & Global Listeners
-	OnAnyEvent(handler AnyEventHandler) wsbrokerclient.UnsubscribeFunc
-	HandleEvent(evt *wsbrokerclient.RawEvent) (any, error)
-}
-
-var _ Client = (*LibraryClient)(nil)
-
-// LibraryClient implements the Client interface for library RFID and barcode operations over wsbrokerclient.
+// LibraryClient implements the Client interface for library RFID and barcode operations over a minimal Transport.
 type LibraryClient struct {
-	broker wsbrokerclient.ClientInterface
-	config *clientConfig
-	logger zLogger.ZLogger
+	transport Transport
+	config    *clientConfig
+	logger    zLogger.ZLogger
 
 	// RFID handlers
 	tagReadHandlers    HandlerRegistry[TagReadHandler]
@@ -126,10 +42,10 @@ type LibraryClient struct {
 	closeOnce   sync.Once
 }
 
-// New creates a new LibraryClient on top of an existing wsbroker ClientInterface.
-func New(brokerClient wsbrokerclient.ClientInterface, opts ...Option) (*LibraryClient, error) {
-	if brokerClient == nil {
-		return nil, errors.New("brokerClient cannot be nil")
+// New creates a new LibraryClient on top of an existing Transport implementation.
+func New(transport Transport, opts ...Option) (*LibraryClient, error) {
+	if transport == nil {
+		return nil, errors.New("transport cannot be nil")
 	}
 
 	cfg := defaultConfig()
@@ -145,13 +61,13 @@ func New(brokerClient wsbrokerclient.ClientInterface, opts ...Option) (*LibraryC
 	}
 
 	c := &LibraryClient{
-		broker: brokerClient,
-		config: cfg,
-		logger: logger,
+		transport: transport,
+		config:    cfg,
+		logger:    logger,
 	}
 
-	// Register listener for incoming events from WSBroker
-	unsub := brokerClient.OnEvent(func(rawEvt *wsbrokerclient.RawEvent) {
+	// Register listener for incoming events from the transport
+	unsub := transport.OnEvent(func(rawEvt *event.RawEvent) {
 		if _, err := c.HandleEvent(rawEvt); err != nil && c.logger != nil {
 			c.logger.Error().Err(err).Msg("failed to handle incoming event")
 		}
@@ -197,19 +113,37 @@ func containsString(slice []string, val string) bool {
 	return false
 }
 
-// BrokerClient returns the underlying WSBroker client interface.
+// Transport returns the underlying Transport instance.
+func (c *LibraryClient) Transport() Transport {
+	return c.transport
+}
+
+// RawClient returns the underlying Transport instance (alias for Transport).
+func (c *LibraryClient) RawClient() Transport {
+	return c.transport
+}
+
+// ClientName returns the client identifier name.
+func (c *LibraryClient) ClientName() string {
+	return c.transport.ClientName()
+}
+
+// BrokerClient returns the underlying WSBroker client interface if supported.
 func (c *LibraryClient) BrokerClient() wsbrokerclient.ClientInterface {
-	return c.broker
+	if bc, ok := c.transport.(wsbrokerclient.ClientInterface); ok {
+		return bc
+	}
+	return nil
 }
 
 // Connect initiates asynchronous connection to the WSBroker server.
 func (c *LibraryClient) Connect(ctx context.Context) error {
-	return c.broker.Connect(ctx)
+	return c.transport.Connect(ctx)
 }
 
 // ConnectSync connects synchronously and blocks until connected or ctx expires.
 func (c *LibraryClient) ConnectSync(ctx context.Context) error {
-	return c.broker.ConnectSync(ctx)
+	return c.transport.ConnectSync(ctx)
 }
 
 // Close gracefully shuts down the client and releases connections.
@@ -219,9 +153,19 @@ func (c *LibraryClient) Close() error {
 		if c.brokerUnsub != nil {
 			c.brokerUnsub()
 		}
-		err = c.broker.Close()
+		err = c.transport.Close()
 	})
 	return err
+}
+
+// RFID returns a fluent RFIDHelper bound to a specific target daemon.
+func (c *LibraryClient) RFID(target string) *RFIDHelper {
+	return NewRFIDHelper(c, target, c.config.defaultReaderID)
+}
+
+// Barcode returns a fluent BarcodeHelper bound to a specific target daemon.
+func (c *LibraryClient) Barcode(target string) *BarcodeHelper {
+	return NewBarcodeHelper(c, target, c.config.defaultReaderID)
 }
 
 // ForReader returns a reader-scoped client view where commands and event handlers

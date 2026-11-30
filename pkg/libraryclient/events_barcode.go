@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/je4/wsbrokerclient"
+	"go.ub.unibas.ch/library-infrastructure/wsbrokerclient"
 )
 
 // Standard Barcode event identifiers exchanged with barcode-headless.

@@ -14,9 +14,9 @@ import (
 	"emperror.dev/errors"
 	"github.com/je4/Library-RFID-Apps/pkg/libraryclient"
 	"github.com/je4/utils/v2/pkg/zLogger"
-	"github.com/je4/wsbrokerclient"
-	"github.com/je4/wsbrokerclient/pkg/event"
 	"github.com/rs/zerolog"
+	"go.ub.unibas.ch/library-infrastructure/wsbrokerclient"
+	"go.ub.unibas.ch/library-infrastructure/wsbrokerclient/pkg/event"
 )
 
 // MockReader emulates a physical RFID tag reader by periodically generating and publishing

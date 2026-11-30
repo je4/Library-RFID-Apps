@@ -9,8 +9,8 @@ import (
 
 	"emperror.dev/errors"
 	"github.com/beevik/ntp"
-	"github.com/je4/wsbrokerclient/pkg/client"
-	"github.com/je4/wsbrokerclient/pkg/event"
+	"go.ub.unibas.ch/library-infrastructure/wsbrokerclient/pkg/client"
+	"go.ub.unibas.ch/library-infrastructure/wsbrokerclient/pkg/event"
 )
 
 // fakeBrokerClient implements wsbrokerclient.ClientInterface for comprehensive testing.

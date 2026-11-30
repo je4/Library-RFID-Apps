@@ -10,7 +10,7 @@ import (
 
 	"github.com/je4/Library-RFID-Apps/pkg/desk"
 	"github.com/je4/Library-RFID-Apps/pkg/libraryclient"
-	"github.com/je4/wsbrokerclient"
+	"go.ub.unibas.ch/library-infrastructure/wsbrokerclient"
 )
 
 // mockSOAPRfidClient implements libraryclient.Client for testing SOAP Write operations.

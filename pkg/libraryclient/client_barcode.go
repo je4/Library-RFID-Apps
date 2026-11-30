@@ -4,7 +4,7 @@ import (
 	"context"
 
 	"emperror.dev/errors"
-	"github.com/je4/wsbrokerclient"
+	"go.ub.unibas.ch/library-infrastructure/wsbrokerclient"
 )
 
 // GetBarcodeDeviceMetadata queries barcode reader hardware details and status report.
@@ -29,7 +29,7 @@ func (c *LibraryClient) GetBarcodeDeviceMetadataForReader(ctx context.Context, t
 		return nil, errors.Wrap(err, "failed to generate correlation session")
 	}
 
-	reqEvt, err := wsbrokerclient.NewRawEvent(EventBarcodeGetDeviceMetadata, c.broker.ClientName(), targetAddr, reqPayload)
+	reqEvt, err := wsbrokerclient.NewRawEvent(EventBarcodeGetDeviceMetadata, c.transport.ClientName(), targetAddr, reqPayload)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to create barcode device metadata request event")
 	}
@@ -46,7 +46,7 @@ func (c *LibraryClient) GetBarcodeDeviceMetadataForReader(ctx context.Context, t
 	if c.logger != nil {
 		c.logger.Debug().Msgf("sending barcode device metadata request to %s (id: %s, reader: %s, session: %s)", targetAddr, reqID, readerID, session)
 	}
-	respEvt, err := c.broker.Request(reqCtx, reqEvt)
+	respEvt, err := c.transport.Request(reqCtx, reqEvt)
 	if err != nil {
 		return nil, errors.Wrapf(err, "barcode device metadata request failed for target %s", targetAddr)
 	}

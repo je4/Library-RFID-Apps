@@ -9,7 +9,7 @@ import (
 
 	"github.com/je4/Library-RFID-Apps/pkg/libraryclient"
 	"github.com/je4/utils/v2/pkg/zLogger"
-	"github.com/je4/wsbrokerclient"
+	"go.ub.unibas.ch/library-infrastructure/wsbrokerclient"
 )
 
 // Re-exported types from pkg/libraryclient for backward compatibility.

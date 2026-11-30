@@ -11,8 +11,8 @@ import (
 	"time"
 
 	"github.com/je4/utils/v2/pkg/zLogger"
-	"github.com/je4/wsbrokerclient"
 	"github.com/rs/zerolog"
+	"go.ub.unibas.ch/library-infrastructure/wsbrokerclient"
 )
 
 var (

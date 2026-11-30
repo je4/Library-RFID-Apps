@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/je4/Library-RFID-Apps/pkg/libraryclient"
-	"github.com/je4/wsbrokerclient"
+	"go.ub.unibas.ch/library-infrastructure/wsbrokerclient"
 )
 
 func TestHub_AddTagAndGetTags(t *testing.T) {

@@ -16,8 +16,8 @@ import (
 	"github.com/je4/Library-RFID-Apps/pkg/libraryclient"
 	"github.com/je4/Library-RFID-Apps/pkg/web"
 	"github.com/je4/utils/v2/pkg/zLogger"
-	"github.com/je4/wsbrokerclient"
 	"github.com/rs/zerolog"
+	"go.ub.unibas.ch/library-infrastructure/wsbrokerclient"
 )
 
 var configfile = flag.String("config", "", "location of toml configuration file")

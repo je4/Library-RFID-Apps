@@ -10,8 +10,8 @@ import (
 
 	"emperror.dev/errors"
 	"github.com/je4/utils/v2/pkg/zLogger"
-	"github.com/je4/wsbrokerclient"
-	"github.com/je4/wsbrokerclient/pkg/event"
+	"go.ub.unibas.ch/library-infrastructure/wsbrokerclient"
+	"go.ub.unibas.ch/library-infrastructure/wsbrokerclient/pkg/event"
 )
 
 // HandlerRegistry manages a slice of handler functions in a thread-safe manner.

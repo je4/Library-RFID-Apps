@@ -6,8 +6,8 @@ import (
 	"time"
 
 	"emperror.dev/errors"
-	"github.com/je4/wsbrokerclient"
-	"github.com/je4/wsbrokerclient/pkg/event"
+	"go.ub.unibas.ch/library-infrastructure/wsbrokerclient"
+	"go.ub.unibas.ch/library-infrastructure/wsbrokerclient/pkg/event"
 )
 
 // GetDeviceMetadata queries reader hardware details and diagnostic startup report.
@@ -32,7 +32,7 @@ func (c *LibraryClient) GetDeviceMetadataForReader(ctx context.Context, target s
 		return nil, errors.Wrap(err, "failed to generate correlation session")
 	}
 
-	reqEvt, err := wsbrokerclient.NewRawEvent(EventGetDeviceMetadata, c.broker.ClientName(), targetAddr, reqPayload)
+	reqEvt, err := wsbrokerclient.NewRawEvent(EventGetDeviceMetadata, c.transport.ClientName(), targetAddr, reqPayload)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to create device metadata request event")
 	}
@@ -49,7 +49,7 @@ func (c *LibraryClient) GetDeviceMetadataForReader(ctx context.Context, target s
 	if c.logger != nil {
 		c.logger.Debug().Msgf("sending device metadata request to %s (id: %s, reader: %s, session: %s)", targetAddr, reqID, readerID, session)
 	}
-	respEvt, err := c.broker.Request(reqCtx, reqEvt)
+	respEvt, err := c.transport.Request(reqCtx, reqEvt)
 	if err != nil {
 		return nil, errors.Wrapf(err, "device metadata request failed for target %s", targetAddr)
 	}
@@ -90,7 +90,7 @@ func (c *LibraryClient) GetDeviceMetadataMulti(ctx context.Context, target strin
 		return nil, errors.Wrap(err, "failed to generate correlation session")
 	}
 
-	reqEvt, err := wsbrokerclient.NewRawEvent(EventGetDeviceMetadata, c.broker.ClientName(), targetAddr, reqPayload)
+	reqEvt, err := wsbrokerclient.NewRawEvent(EventGetDeviceMetadata, c.transport.ClientName(), targetAddr, reqPayload)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to create device metadata request event")
 	}
@@ -105,7 +105,7 @@ func (c *LibraryClient) GetDeviceMetadataMulti(ctx context.Context, target strin
 	}
 
 	rawCh := make(chan *event.RawEvent, expectedResponses)
-	if err := c.broker.RequestN(reqCtx, reqEvt, expectedResponses, rawCh); err != nil {
+	if err := c.transport.RequestN(reqCtx, reqEvt, expectedResponses, rawCh); err != nil {
 		return nil, errors.Wrapf(err, "device metadata multi request failed for target %s", targetAddr)
 	}
 
@@ -152,7 +152,7 @@ func (c *LibraryClient) WriteTag(ctx context.Context, target string, req WriteTa
 		return nil, errors.Wrap(err, "failed to generate correlation session")
 	}
 
-	reqEvt, err := wsbrokerclient.NewRawEvent(EventWriteTag, c.broker.ClientName(), targetAddr, req)
+	reqEvt, err := wsbrokerclient.NewRawEvent(EventWriteTag, c.transport.ClientName(), targetAddr, req)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to create write tag request event")
 	}
@@ -199,7 +199,7 @@ func (c *LibraryClient) WriteTag(ctx context.Context, target string, req WriteTa
 		}
 		logEvt.Msg("writing RFID tag")
 	}
-	respEvt, err := c.broker.Request(reqCtx, reqEvt)
+	respEvt, err := c.transport.Request(reqCtx, reqEvt)
 	if err != nil {
 		if errors.Is(err, context.DeadlineExceeded) || strings.Contains(err.Error(), "context deadline") || strings.Contains(err.Error(), "deadline exceeded") {
 			return nil, errors.Wrapf(err, "write tag request timed out waiting for response from reader hardware (target: %s, readerId: %s)", targetAddr, req.ReaderID)
@@ -309,7 +309,7 @@ func (c *LibraryClient) writeTagBatchStreamWithReader(ctx context.Context, targe
 		return nil, errors.Wrap(err, "failed to generate correlation session")
 	}
 
-	reqEvt, err := wsbrokerclient.NewRawEvent(EventWriteTag, c.broker.ClientName(), targetAddr, req)
+	reqEvt, err := wsbrokerclient.NewRawEvent(EventWriteTag, c.transport.ClientName(), targetAddr, req)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to create write tag batch request event")
 	}
@@ -331,7 +331,7 @@ func (c *LibraryClient) writeTagBatchStreamWithReader(ctx context.Context, targe
 	}
 
 	rawCh := make(chan *event.RawEvent, expectedResults)
-	if err := c.broker.RequestN(reqCtx, reqEvt, expectedResults, rawCh); err != nil {
+	if err := c.transport.RequestN(reqCtx, reqEvt, expectedResults, rawCh); err != nil {
 		if cancel != nil {
 			cancel()
 		}
@@ -401,12 +401,12 @@ func (c *LibraryClient) sendWriteTagBatchWithReader(ctx context.Context, target 
 		return err
 	}
 
-	reqEvt, err := wsbrokerclient.NewRawEvent(EventWriteTag, c.broker.ClientName(), targetAddr, req)
+	reqEvt, err := wsbrokerclient.NewRawEvent(EventWriteTag, c.transport.ClientName(), targetAddr, req)
 	if err != nil {
 		return errors.Wrap(err, "failed to create write tag batch event")
 	}
 
-	return c.broker.Send(ctx, reqEvt)
+	return c.transport.Send(ctx, reqEvt)
 }
 
 // BroadcastWriteTagBatch broadcasts a batch write tag command to a specific broker channel.
@@ -432,13 +432,13 @@ func (c *LibraryClient) broadcastWriteTagBatchWithReader(ctx context.Context, ch
 		}
 	}
 
-	reqEvt, err := wsbrokerclient.NewRawEvent(EventWriteTag, c.broker.ClientName(), "", req)
+	reqEvt, err := wsbrokerclient.NewRawEvent(EventWriteTag, c.transport.ClientName(), "", req)
 	if err != nil {
 		return errors.Wrap(err, "failed to create broadcast write tag batch event")
 	}
 	reqEvt.Channel = targetChan
 
-	return c.broker.Send(ctx, reqEvt)
+	return c.transport.Send(ctx, reqEvt)
 }
 
 // WriteAFI sends a command to set/toggle the AFI security byte on a transponder.
@@ -460,7 +460,7 @@ func (c *LibraryClient) WriteAFI(ctx context.Context, target string, req WriteAF
 		return nil, errors.Wrap(err, "failed to generate correlation session")
 	}
 
-	reqEvt, err := wsbrokerclient.NewRawEvent(EventWriteAFI, c.broker.ClientName(), targetAddr, req)
+	reqEvt, err := wsbrokerclient.NewRawEvent(EventWriteAFI, c.transport.ClientName(), targetAddr, req)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to create write afi request event")
 	}
@@ -498,7 +498,7 @@ func (c *LibraryClient) WriteAFI(ctx context.Context, target string, req WriteAF
 		}
 		logEvt.Msg("writing RFID AFI security byte")
 	}
-	respEvt, err := c.broker.Request(reqCtx, reqEvt)
+	respEvt, err := c.transport.Request(reqCtx, reqEvt)
 	if err != nil {
 		if errors.Is(err, context.DeadlineExceeded) || strings.Contains(err.Error(), "context deadline") || strings.Contains(err.Error(), "deadline exceeded") {
 			return nil, errors.Wrapf(err, "write afi request timed out waiting for response from reader hardware (target: %s, readerId: %s)", targetAddr, req.ReaderID)
@@ -550,7 +550,7 @@ func (c *LibraryClient) WriteAFI(ctx context.Context, target string, req WriteAF
 			} else if afiData.UID != "" {
 				logEvt = logEvt.Str("uid", afiData.UID)
 			}
-			logEvt.Msg("RFID AFI security update confirmed")
+			logEvt.Msg("RFID AFI write succeeded")
 		} else if afiData.IsPartial() {
 			c.logger.Warn().
 				Str("id", afiResp.ID).
@@ -560,7 +560,7 @@ func (c *LibraryClient) WriteAFI(ctx context.Context, target string, req WriteAF
 				Strs("successfulUids", afiData.SuccessfulUIDs).
 				Interface("failedUids", afiData.FailedUIDs).
 				Str("error", afiData.GetError()).
-				Msg("RFID AFI security update partially succeeded")
+				Msg("RFID batch AFI write partially succeeded")
 		} else {
 			c.logger.Warn().
 				Str("id", afiResp.ID).
@@ -568,32 +568,32 @@ func (c *LibraryClient) WriteAFI(ctx context.Context, target string, req WriteAF
 				Str("target", targetAddr).
 				Str("afi", afiData.AFI).
 				Str("error", afiData.GetError()).
-				Msg("RFID AFI security update failed")
+				Msg("RFID AFI write failed")
 		}
 	}
 
 	return afiResp, nil
 }
 
-// WriteAFIForReader sends an AFI write command directed to a specific logical reader ID.
+// WriteAFIForReader sends a write AFI command directed to a specific logical reader ID.
 func (c *LibraryClient) WriteAFIForReader(ctx context.Context, target string, readerID string, req WriteAFIRequest) (*WriteAFIResponse, error) {
 	req.ReaderID = readerID
 	return c.WriteAFI(ctx, target, req)
 }
 
-// WriteAFIValue is a convenience wrapper for writing an AFI value to a target transponder.
+// WriteAFIValue is a convenience method for writing a specific AFI byte to a single transponder UID.
 func (c *LibraryClient) WriteAFIValue(ctx context.Context, target string, uid string, afi string) (*WriteAFIResponse, error) {
-	req := NewWriteAFIRequest(afi, uid)
+	req := NewWriteAFIRequest(uid, afi)
 	return c.WriteAFI(ctx, target, req)
 }
 
-// WriteAFIBatch is a convenience wrapper for batch writing AFI to multiple transponders.
+// WriteAFIBatch is a convenience method for writing a specific AFI byte to multiple transponder UIDs.
 func (c *LibraryClient) WriteAFIBatch(ctx context.Context, target string, uids []string, afi string) (*WriteAFIResponse, error) {
 	req := NewWriteAFIBatchRequest(afi, uids)
 	return c.WriteAFI(ctx, target, req)
 }
 
-// WriteAFIBatchStream sends a batch AFI write request and streams responses via a channel using RequestN.
+// WriteAFIBatchStream sends a batch AFI write command and streams individual transponder write responses via channel using RequestN.
 func (c *LibraryClient) WriteAFIBatchStream(ctx context.Context, target string, req WriteAFIRequest, expectedResults int) (<-chan *WriteAFIResponse, error) {
 	return c.writeAFIBatchStreamWithReader(ctx, target, req, c.config.defaultReaderID, expectedResults)
 }
@@ -623,7 +623,7 @@ func (c *LibraryClient) writeAFIBatchStreamWithReader(ctx context.Context, targe
 		return nil, errors.Wrap(err, "failed to generate correlation session")
 	}
 
-	reqEvt, err := wsbrokerclient.NewRawEvent(EventWriteAFI, c.broker.ClientName(), targetAddr, req)
+	reqEvt, err := wsbrokerclient.NewRawEvent(EventWriteAFI, c.transport.ClientName(), targetAddr, req)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to create write afi batch request event")
 	}
@@ -645,7 +645,7 @@ func (c *LibraryClient) writeAFIBatchStreamWithReader(ctx context.Context, targe
 	}
 
 	rawCh := make(chan *event.RawEvent, expectedResults)
-	if err := c.broker.RequestN(reqCtx, reqEvt, expectedResults, rawCh); err != nil {
+	if err := c.transport.RequestN(reqCtx, reqEvt, expectedResults, rawCh); err != nil {
 		if cancel != nil {
 			cancel()
 		}
@@ -676,6 +676,9 @@ func (c *LibraryClient) writeAFIBatchStreamWithReader(ctx context.Context, targe
 			if typed.Data.ReaderID == "" && rawEvt.Source != "" {
 				typed.Data.ReaderID = rawEvt.Source
 			}
+			if typed.Data.AFI == "" && req.AFI != "" {
+				typed.Data.AFI = req.AFI
+			}
 			if typed.RefID == "" {
 				typed.RefID = reqID
 			}
@@ -691,43 +694,29 @@ func (c *LibraryClient) writeAFIBatchStreamWithReader(ctx context.Context, targe
 	return respCh, nil
 }
 
-// SetAFISecured sets the AFI byte of a tag (or batch of tags / all tags) to AFISecured ("07").
+// SetAFISecured sets the AFI status of one or more transponders to secured (AFISecured = "07").
 func (c *LibraryClient) SetAFISecured(ctx context.Context, target string, uid ...string) (*WriteAFIResponse, error) {
-	req := WriteAFIRequest{
-		AFI: AFISecured,
-	}
-	if len(uid) == 1 {
-		req.UID = strings.TrimSpace(uid[0])
-	} else if len(uid) > 1 {
-		req.UIDs = uid
-	}
+	req := NewWriteAFIBatchRequest(AFISecured, uid)
 	return c.WriteAFI(ctx, target, req)
 }
 
-// SetAFIUnsecured sets the AFI byte of a tag (or batch of tags / all tags) to AFIUnsecured ("C2").
+// SetAFIUnsecured sets the AFI status of one or more transponders to unsecured (AFIUnsecured = "C2").
 func (c *LibraryClient) SetAFIUnsecured(ctx context.Context, target string, uid ...string) (*WriteAFIResponse, error) {
-	req := WriteAFIRequest{
-		AFI: AFIUnsecured,
-	}
-	if len(uid) == 1 {
-		req.UID = strings.TrimSpace(uid[0])
-	} else if len(uid) > 1 {
-		req.UIDs = uid
-	}
+	req := NewWriteAFIBatchRequest(AFIUnsecured, uid)
 	return c.WriteAFI(ctx, target, req)
 }
 
-// SecureTag is a convenience method that writes AFISecured ("07") to a specific tag UID.
+// SecureTag sets the AFI security status of a single transponder to secured (AFISecured = "07").
 func (c *LibraryClient) SecureTag(ctx context.Context, target string, uid string) (*WriteAFIResponse, error) {
 	return c.SetAFISecured(ctx, target, uid)
 }
 
-// UnsecureTag is a convenience method that writes AFIUnsecured ("C2") to a specific tag UID.
+// UnsecureTag sets the AFI security status of a single transponder to unsecured (AFIUnsecured = "C2").
 func (c *LibraryClient) UnsecureTag(ctx context.Context, target string, uid string) (*WriteAFIResponse, error) {
 	return c.SetAFIUnsecured(ctx, target, uid)
 }
 
-// SendAFI sends an asynchronous AFI write command to a specific reader target.
+// SendAFI sends an asynchronous write AFI command to a specific reader target.
 func (c *LibraryClient) SendAFI(ctx context.Context, target string, req WriteAFIRequest) error {
 	return c.sendAFIWithReader(ctx, target, req, c.config.defaultReaderID)
 }
@@ -745,12 +734,12 @@ func (c *LibraryClient) sendAFIWithReader(ctx context.Context, target string, re
 		return err
 	}
 
-	reqEvt, err := wsbrokerclient.NewRawEvent(EventWriteAFI, c.broker.ClientName(), targetAddr, req)
+	reqEvt, err := wsbrokerclient.NewRawEvent(EventWriteAFI, c.transport.ClientName(), targetAddr, req)
 	if err != nil {
 		return errors.Wrap(err, "failed to create write afi event")
 	}
 
-	return c.broker.Send(ctx, reqEvt)
+	return c.transport.Send(ctx, reqEvt)
 }
 
 // BroadcastAFI broadcasts an AFI write command to a specific broker channel.
@@ -775,11 +764,11 @@ func (c *LibraryClient) broadcastAFIWithReader(ctx context.Context, channel stri
 		}
 	}
 
-	reqEvt, err := wsbrokerclient.NewRawEvent(EventWriteAFI, c.broker.ClientName(), "", req)
+	reqEvt, err := wsbrokerclient.NewRawEvent(EventWriteAFI, c.transport.ClientName(), "", req)
 	if err != nil {
 		return errors.Wrap(err, "failed to create broadcast write afi event")
 	}
 	reqEvt.Channel = targetChan
 
-	return c.broker.Send(ctx, reqEvt)
+	return c.transport.Send(ctx, reqEvt)
 }
