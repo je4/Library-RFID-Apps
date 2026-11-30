@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/je4/go-libraryclient/pkg/libraryclient"
+	"github.com/Open-LibraryConnect/go-libraryclient/pkg/libraryclient"
 )
 
 func TestSecurityStatusConversion(t *testing.T) {

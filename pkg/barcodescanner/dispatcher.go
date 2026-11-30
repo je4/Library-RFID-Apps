@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"emperror.dev/errors"
-	"github.com/je4/go-libraryclient/pkg/libraryclient"
+	"github.com/Open-LibraryConnect/go-libraryclient/pkg/libraryclient"
 	"github.com/je4/utils/v2/pkg/zLogger"
 	"github.com/rs/zerolog"
 	"go.ub.unibas.ch/library-infrastructure/wsbrokerclient"

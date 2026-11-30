@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/je4/go-libraryclient/pkg/libraryclient"
+	"github.com/Open-LibraryConnect/go-libraryclient/pkg/libraryclient"
 	"github.com/je4/utils/v2/pkg/zLogger"
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/assert"

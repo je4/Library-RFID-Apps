@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Open-LibraryConnect/go-libraryclient/pkg/libraryclient"
 	"github.com/je4/Library-RFID-Apps/pkg/barcodescanner"
-	"github.com/je4/go-libraryclient/pkg/libraryclient"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.bug.st/serial"

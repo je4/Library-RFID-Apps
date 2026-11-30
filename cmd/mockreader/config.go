@@ -6,8 +6,8 @@ import (
 
 	"emperror.dev/errors"
 	"github.com/BurntSushi/toml"
+	"github.com/Open-LibraryConnect/go-libraryclient/pkg/libraryclient"
 	"github.com/je4/Library-RFID-Apps/config"
-	"github.com/je4/go-libraryclient/pkg/libraryclient"
 	"go.ub.unibas.ch/cloud/certloader/v2/pkg/loader"
 )
 

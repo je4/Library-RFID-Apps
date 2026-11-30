@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/je4/go-libraryclient/pkg/libraryclient"
+	"github.com/Open-LibraryConnect/go-libraryclient/pkg/libraryclient"
 	"github.com/je4/utils/v2/pkg/config"
 )
 

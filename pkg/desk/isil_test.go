@@ -3,7 +3,7 @@ package desk
 import (
 	"testing"
 
-	"github.com/je4/go-libraryclient/pkg/libraryclient"
+	"github.com/Open-LibraryConnect/go-libraryclient/pkg/libraryclient"
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

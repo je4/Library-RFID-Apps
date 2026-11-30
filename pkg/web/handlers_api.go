@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/Open-LibraryConnect/go-libraryclient/pkg/libraryclient"
 	"github.com/gin-gonic/gin"
 	"github.com/je4/Library-RFID-Apps/pkg/desk"
-	"github.com/je4/go-libraryclient/pkg/libraryclient"
 )
 
 // LoanAFIRequestPayload defines the JSON payload for setting AFI via API.

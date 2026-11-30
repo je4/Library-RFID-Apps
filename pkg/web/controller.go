@@ -10,12 +10,12 @@ import (
 	"time"
 
 	"emperror.dev/errors"
+	"github.com/Open-LibraryConnect/go-libraryclient/pkg/libraryclient"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	"github.com/je4/Library-RFID-Apps/data"
 	"github.com/je4/Library-RFID-Apps/pkg/catalog"
 	"github.com/je4/Library-RFID-Apps/pkg/desk"
-	"github.com/je4/go-libraryclient/pkg/libraryclient"
 	"github.com/je4/utils/v2/pkg/zLogger"
 )
 

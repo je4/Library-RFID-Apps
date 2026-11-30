@@ -6,9 +6,9 @@ import (
 	"sync"
 	"time"
 
+	"github.com/Open-LibraryConnect/go-libraryclient/pkg/libraryclient"
 	"github.com/google/uuid"
 	"github.com/je4/Library-RFID-Apps/pkg/desk"
-	"github.com/je4/go-libraryclient/pkg/libraryclient"
 	"github.com/je4/utils/v2/pkg/zLogger"
 )
 
