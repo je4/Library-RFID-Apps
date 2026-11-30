@@ -4,7 +4,7 @@ import (
 	"encoding/xml"
 	"strings"
 
-	"github.com/je4/Library-RFID-Apps/pkg/libraryclient"
+	"github.com/je4/go-libraryclient/pkg/libraryclient"
 )
 
 // Standard namespaces for SOAP 1.1 and Alma TagService.

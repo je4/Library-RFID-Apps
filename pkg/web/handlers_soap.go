@@ -10,7 +10,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/je4/Library-RFID-Apps/pkg/alma"
 	"github.com/je4/Library-RFID-Apps/pkg/desk"
-	"github.com/je4/Library-RFID-Apps/pkg/libraryclient"
+	"github.com/je4/go-libraryclient/pkg/libraryclient"
 )
 
 // sendSOAPResponse serializes and sends a SOAP envelope response with appropriate headers.

@@ -9,7 +9,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/je4/Library-RFID-Apps/pkg/desk"
-	"github.com/je4/Library-RFID-Apps/pkg/libraryclient"
+	"github.com/je4/go-libraryclient/pkg/libraryclient"
 )
 
 func getSkinFromCookie(c *gin.Context) string {

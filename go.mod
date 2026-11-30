@@ -1,6 +1,6 @@
 module github.com/je4/Library-RFID-Apps
 
-go 1.27.2
+go 1.27.4
 
 require (
 	emperror.dev/errors v0.8.1
@@ -10,6 +10,7 @@ require (
 	github.com/gin-contrib/cors v1.7.11
 	github.com/gin-gonic/gin v1.12.0
 	github.com/google/uuid v1.6.0
+	github.com/je4/go-libraryclient v0.0.0
 	github.com/je4/utils/v2 v2.0.71
 	github.com/maypok86/otter/v2 v2.4.0
 	github.com/nicksnyder/go-i18n/v2 v2.7.0
@@ -75,3 +76,5 @@ require (
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 	k8s.io/klog/v2 v2.140.0 // indirect
 )
+
+replace github.com/je4/go-libraryclient => ../go-libraryclient

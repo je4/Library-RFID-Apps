@@ -1,13 +1,13 @@
 // Package rfidclient provides backward-compatible re-exports and aliases
 // forwarding to the unified pkg/libraryclient package.
 //
-// Deprecated: Direct use of rfidclient is deprecated. Use github.com/je4/Library-RFID-Apps/pkg/libraryclient instead.
+// Deprecated: Direct use of rfidclient is deprecated. Use github.com/je4/go-libraryclient/pkg/libraryclient instead.
 package rfidclient
 
 import (
 	"context"
 
-	"github.com/je4/Library-RFID-Apps/pkg/libraryclient"
+	"github.com/je4/go-libraryclient/pkg/libraryclient"
 	"github.com/je4/utils/v2/pkg/zLogger"
 	"go.ub.unibas.ch/library-infrastructure/wsbrokerclient"
 )

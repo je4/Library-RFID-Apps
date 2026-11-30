@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/je4/Library-RFID-Apps/pkg/barcodescanner"
-	"github.com/je4/Library-RFID-Apps/pkg/libraryclient"
+	"github.com/je4/go-libraryclient/pkg/libraryclient"
 	"github.com/je4/utils/v2/pkg/zLogger"
 	"github.com/rs/zerolog"
 	"go.ub.unibas.ch/library-infrastructure/wsbrokerclient"
